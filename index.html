@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EsP Lesson Generator — NCSHS</title>
+<style>
+:root{--g:#0F6E56;--gl:#E1F5EE;--gd:#0a4d3c;--au:#BA7517;--al:#FEF3DC;--bg:#F4F2ED;--sur:#fff;--bor:#DDE4E0;--bor2:#C8D5D0;--tx:#1C2B2A;--mu:#5A7470;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;min-height:100vh}
+.hdr{background:var(--g);color:#fff;padding:0}
+.hdr-top{padding:8px 24px;font-size:11px;opacity:.75;border-bottom:1px solid rgba(255,255,255,.1);display:flex;gap:20px;flex-wrap:wrap}
+.hdr-main{padding:14px 24px;display:flex;align-items:center;gap:14px}
+.hdr-ico{width:44px;height:44px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.hdr-title{font-size:20px;font-weight:600;letter-spacing:-.2px}
+.hdr-sub{font-size:12px;opacity:.7;margin-top:2px}
+.badge{background:var(--au);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:8px;letter-spacing:.5px;vertical-align:middle}
+.layout{display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 90px)}
+.cfg{background:var(--sur);border-right:1px solid var(--bor);padding:18px;overflow-y:auto}
+.slbl{font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--mu);margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--bor)}
+.slbl:first-child{margin-top:0}
+.fg{margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:500;color:var(--mu);margin-bottom:4px}
+select,input,textarea{width:100%;padding:8px 11px;border:1px solid var(--bor2);border-radius:var(--r);font-family:inherit;font-size:13px;color:var(--tx);background:var(--sur);transition:border-color .15s;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235A7470' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;cursor:pointer}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(15,110,86,.1)}
+select:disabled{opacity:.4;cursor:not-allowed;background-color:#f7f7f7}
+textarea{resize:vertical;line-height:1.5;font-size:12px}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.gbtn{padding:9px 5px;border:1.5px solid var(--bor2);border-radius:var(--r);background:var(--sur);cursor:pointer;font-family:inherit;font-size:11px;font-weight:600;color:var(--mu);text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gbtn .ic{font-size:20px}
+.gbtn:hover{border-color:var(--g);color:var(--g);background:var(--gl)}
+.gbtn.on{border-color:var(--g);color:var(--g);background:var(--gl);border-width:2px}
+.genbtn{width:100%;padding:11px;background:var(--g);color:#fff;border:none;border-radius:var(--r);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s}
+.genbtn:hover{opacity:.88}
+.genbtn:disabled{opacity:.4;cursor:not-allowed}
+.warn{font-size:11px;color:var(--mu);text-align:center;margin-top:8px;line-height:1.5;opacity:.8}
+.out{padding:22px;overflow-y:auto;background:var(--bg)}
+.empty,.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:420px;text-align:center;color:var(--mu)}
+.empty .eic{font-size:56px;margin-bottom:14px;opacity:.4}
+.empty h3{font-size:17px;font-weight:600;color:var(--tx);margin-bottom:6px}
+.empty p{font-size:13px;max-width:300px;opacity:.8}
+.spin{width:38px;height:38px;border:3px solid var(--bor);border-top-color:var(--g);border-radius:50%;animation:sp .75s linear infinite;margin-bottom:14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading p{font-size:13px;opacity:.8;margin-top:4px}
+.card{background:var(--sur);border:1px solid var(--bor);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.card-h{padding:12px 18px;border-bottom:1px solid var(--bor);background:var(--gl);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-size:13px;font-weight:600;color:var(--gd);display:flex;align-items:center;gap:8px}
+.tag{background:var(--g);color:#fff;font-size:10px;font-weight:600;padding:2px 9px;border-radius:99px;letter-spacing:.4px}
+.card-b{padding:18px}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;background:var(--gl);border-radius:var(--r);font-size:12px;margin-bottom:14px;border:1px solid #c5e0d8}
+.el{margin-bottom:12px}
+.el:last-child{margin-bottom:0}
+.el-l{font-size:11px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--mu);margin-bottom:5px}
+.ec{width:100%;padding:8px 12px;border:1px solid var(--bor2);border-radius:var(--r);font-family:inherit;font-size:13px;line-height:1.6;color:var(--tx);background:#fafaf9;resize:vertical}
+.ec:focus{outline:none;border-color:var(--g);background:#fff}
+.olist{display:flex;flex-direction:column;gap:5px}
+.oit{display:flex;align-items:flex-start;gap:7px;padding:7px 11px;background:var(--gl);border-radius:6px;border:1px solid #b8ddd3;font-size:12px}
+.odot{color:var(--g);font-weight:700;flex-shrink:0}
+.phases{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph{border:1px solid var(--bor);border-radius:var(--r);overflow:hidden}
+.phh{padding:7px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ph-en{background:#E8F5E9;color:#1B5E20;border-bottom:1px solid #A5D6A7}
+.ph-ex{background:#E3F2FD;color:#0D47A1;border-bottom:1px solid #90CAF9}
+.ph-xp{background:#FFF3E0;color:#BF360C;border-bottom:1px solid #FFCC80}
+.ph-em{background:#FCE4EC;color:#880E4F;border-bottom:1px solid #F48FB1}
+.phb{padding:10px 12px;font-size:12px;line-height:1.6}
+.phs{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);margin-top:7px;margin-bottom:3px}
+.dtabs{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.dtab{padding:5px 13px;border:1px solid var(--bor2);border-radius:99px;font-size:12px;font-weight:600;color:var(--mu);cursor:pointer;background:var(--sur);transition:all .15s}
+.dtab.on{background:var(--g);border-color:var(--g);color:#fff}
+.mc-i{margin-bottom:14px;padding:12px 14px;background:var(--bg);border-radius:var(--r);border:1px solid var(--bor)}
+.mc-q{font-weight:600;font-size:13px;margin-bottom:8px}
+.mc-c{padding:5px 11px;border-radius:6px;font-size:12px;border:1px solid var(--bor);background:var(--sur);margin-bottom:4px}
+.mc-c.ok{background:var(--gl);border-color:#7DCAAB;color:var(--gd);font-weight:600}
+.eb{padding:14px;background:var(--al);border-radius:var(--r);border:1px solid #F0C070;margin-bottom:10px}
+.scrip{padding:10px 14px;background:var(--al);border-radius:var(--r);border-left:3px solid var(--au);font-size:12px;line-height:1.8;font-style:italic;min-height:60px;white-space:pre-wrap}
+.expbar{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--bor);margin-top:6px}
+.expbtn{display:flex;align-items:center;gap:7px;padding:9px 18px;background:var(--g);color:#fff;border:none;border-radius:var(--r);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.expbtn:hover{opacity:.85}
+.clrbtn{padding:9px 14px;border:1px solid var(--bor2);border-radius:var(--r);background:var(--sur);font-family:inherit;font-size:13px;color:var(--mu);cursor:pointer;transition:all .15s}
+.clrbtn:hover{border-color:#D44;color:#D44}
+.notif{position:fixed;bottom:22px;right:22px;background:var(--g);color:#fff;padding:11px 20px;border-radius:var(--r);font-size:13px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18);transform:translateY(18px);opacity:0;transition:all .28s;z-index:9999;pointer-events:none}
+.notif.show{transform:translateY(0);opacity:1}
+.rub{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.rub-c{padding:8px 10px;border:1px solid var(--bor);border-radius:var(--r);background:var(--bg)}
+.rub-k{font-size:11px;font-weight:700;color:var(--tx);margin-bottom:3px}
+.tot{text-align:right;padding:10px 0;font-size:13px;font-weight:700;color:var(--g)}
+[contenteditable]{outline:none;cursor:text;border-radius:3px;transition:background .15s}
+[contenteditable]:focus{background:var(--al);outline:1px dashed #E5A820}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.cfg{border-right:none;border-bottom:1px solid var(--bor)}.phases{grid-template-columns:1fr}.tcols{grid-template-columns:1fr}.igrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <span>🏛 DepEd Region V — Schools Division of Camarines Sur</span>
+    <span>📍 Naga City Science High School</span>
+    <span>👤 Seth G. Trinidad, Teacher III</span>
+  </div>
+  <div class="hdr-main">
+    <div class="hdr-ico">📚</div>
+    <div>
+      <div class="hdr-title">EsP Lesson Generator <span class="badge">MATATAG</span></div>
+      <div class="hdr-sub">Edukasyon sa Pagpapakatao · Grades 8–10 · Engage · Explore · Experience · Empathize</div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="cfg">
+    <div class="slbl">🔑 AI provider &amp; API key</div>
+    <div class="fg">
+      <label>AI Provider</label>
+      <select id="providerSel" onchange="onProviderChange()">
+        <option value="anthropic">Anthropic Claude (claude-sonnet-4)</option>
+        <option value="gemini">Google Gemini (gemini-2.0-flash) — may free tier</option>
+      </select>
+    </div>
+    <div class="fg" style="position:relative">
+      <label id="keyLabel">Anthropic API Key</label>
+      <input type="password" id="apiKeyInp" placeholder="Paste your API key here…" oninput="saveKey()" autocomplete="off" style="padding-right:36px">
+      <button onclick="toggleKey()" title="Show/hide" style="position:absolute;right:8px;top:26px;background:none;border:none;cursor:pointer;font-size:15px;color:var(--mu);line-height:1">👁</button>
+    </div>
+    <div id="keyHint" style="font-size:11px;color:var(--mu);margin-top:-6px;margin-bottom:10px;line-height:1.5">
+      Get your key: <a href="https://platform.anthropic.com/api-keys" target="_blank" style="color:var(--g)">platform.anthropic.com/api-keys</a>
+    </div>
+    <div class="slbl">📋 Curriculum navigator</div>
+    <div class="fg"><label>Grade level</label>
+      <select id="grSel">
+        <option value="">— Pumili ng grade —</option>
+        <option value="8">Grade 8</option>
+        <option value="9">Grade 9</option>
+        <option value="10">Grade 10</option>
+      </select>
+    </div>
+    <div class="fg"><label>Term</label>
+      <select id="tmSel" disabled>
+        <option value="">— Pumili ng term —</option>
+        <option value="1">Term 1</option>
+        <option value="2">Term 2</option>
+        <option value="3">Term 3</option>
+      </select>
+    </div>
+    <div class="fg"><label>Week</label>
+      <select id="wkSel" disabled>
+        <option value="">— Pumili ng week —</option>
+      </select>
+    </div>
+    <div class="fg"><label>Topic / Paksa</label>
+      <input id="topicInp" type="text" placeholder="Auto-filled, o i-type nang mano-mano…">
+    </div>
+    <div class="fg"><label>Learning objectives (isa bawat linya)</label>
+      <textarea id="objInp" rows="5" placeholder="Naipaliwanag ang…&#10;Natukoy ang…&#10;Naipakita ang…"></textarea>
+    </div>
+    <div class="tcols">
+      <div class="fg"><label>Sessions this week</label>
+        <select id="sessSel">
+          <option value="3">3 sessions (60 min)</option>
+          <option value="2">2 sessions (60 min)</option>
+          <option value="4">4 sessions (60 min)</option>
+          <option value="5">5 sessions (60 min)</option>
+        </select>
+      </div>
+      <div class="fg"><label>Section (optional)</label>
+        <input id="secInp" type="text" placeholder="Rizal, Bonifacio…">
+      </div>
+    </div>
+    <div class="fg"><label>Additional context (optional)</label>
+      <textarea id="ctxInp" rows="2" placeholder="Current events, gamification ideas, cross-subject links…"></textarea>
+    </div>
+
+    <div class="slbl">⚡ Output type</div>
+    <div class="gbtns">
+      <button class="gbtn on" id="btnDLP" onclick="setType('dlp')"><span class="ic">📄</span>Lesson Plan<br>(DLP)</button>
+      <button class="gbtn" id="btnEX" onclick="setType('exemplar')"><span class="ic">📖</span>Lesson<br>Exemplar</button>
+      <button class="gbtn" id="btnAS" onclick="setType('assessment')"><span class="ic">📝</span>Assessment<br>/ Quiz</button>
+    </div>
+    <button class="genbtn" id="genBtn" onclick="doGen()">✨ Generate</button>
+    <p class="warn">⚠ Curriculum data is approximate. Verify against the official MATATAG Budget of Work before use.</p>
+  </div>
+
+  <div class="out" id="outPanel">
+    <div class="empty">
+      <div class="eic">✏️</div>
+      <h3>Wala pang nagenerate</h3>
+      <p>Pumili ng grade, term, week, at output type — pagkatapos ay pindutin ang Generate.</p>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const CUR={8:{1:{title:"Ang Sarili",weeks:[{w:1,t:"Kahulugan at Dimensyon ng Pagpapakatao",o:["Naipaliwanag ang kahulugan ng EsP at ang kahalagahan nito sa buhay ng tao","Natukoy ang mga dimensyon ng pagpapakatao bilang isang tao","Naipakita ang sariling pag-unawa sa layunin ng pag-aaral ng EsP"]},{w:2,t:"Dignidad ng Tao",o:["Naipaliwanag ang kahulugan at pundasyon ng dignidad ng tao","Natukoy ang mga paraan ng pagpapahalaga at proteksyon sa dignidad ng tao","Naipakita ang paggalang sa sarili at sa dignidad ng kapuwa"]},{w:3,t:"Mga Karapatang Pantao",o:["Natukoy ang iba't ibang uri ng karapatang pantao batay sa UDHR","Naiugnay ang karapatang pantao sa dignidad ng bawat tao","Naipakita ang paggalang at pagtataguyod ng karapatang pantao"]},{w:4,t:"Responsibilidad ng Tao",o:["Naipaliwanag ang konsepto ng responsibilidad at pagkakaugnay nito sa kalayaan","Natukoy ang mga responsibilidad sa sarili, kapuwa, at kalikasan","Naipakita ang pagsasabuhay ng responsibilidad sa pang-araw-araw na buhay"]},{w:5,t:"Pagpapahalaga sa Sarili (Self-Worth)",o:["Naipaliwanag ang kahulugan ng pagpapahalaga sa sarili at self-esteem","Natukoy ang mga salik na nakaaapekto sa pagpapahalaga sa sarili ng kabataan","Napaunlad ang positibong pagpapahalaga sa sarili"]},{w:6,t:"Pamamahala ng Emosyon",o:["Natukoy ang iba't ibang uri ng emosyon at epekto nito sa pag-uugali","Naipaliwanag ang mga estratehiya ng malusog na pamamahala ng emosyon","Naipakita ang angkop na pagpapahayag ng emosyon sa iba't ibang sitwasyon"]},{w:7,t:"Pagkakakilanlan at Sariling Kakayahan",o:["Nakilala ang sariling pagkakakilanlan bilang natatanging tao","Natukoy ang sariling kalakasan, kakayahan, at mga larangan ng pagpapabuti","Nakagawa ng personal na plano para sa pagpapaunlad ng sarili"]},{w:8,t:"Ang Tao Bilang Social Being",o:["Naipaliwanag ang kalikasan ng tao bilang likas na panlipunang nilalang","Natukoy ang kahalagahan ng relasyon at komunidad sa buhay ng tao","Naipakita ang pagkilala sa epekto ng lipunan sa pagbuo ng sarili"]}]},2:{title:"Ang Kapuwa",weeks:[{w:1,t:"Ang Pakikipagkapuwa-tao",o:["Naipaliwanag ang kahulugan at kahalagahan ng pakikipagkapuwa-tao sa kulturang Pilipino","Natukoy ang mga katangian ng tunay na pakikipagkapuwa","Naipakita ang pakikiramdam, malasakit, at respeto sa kapuwa"]},{w:2,t:"Pakikipagkapuwa sa Pamilya",o:["Nakilala ang kahalagahan ng pamilya bilang pundasyon ng lipunan","Natukoy ang mga epektibong paraan ng pagpapalakas ng ugnayan sa pamilya","Naipakita ang pagmamahal, respeto, at responsibilidad sa mga miyembro ng pamilya"]},{w:3,t:"Pagkakaibigan at Peer Relationships",o:["Naipaliwanag ang mga katangian ng tunay at malusog na pagkakaibigan","Natukoy ang positibo at negatibong impluwensiya ng peer pressure","Naipakita ang responsableng pakikisalamuha sa mga kaibigan"]},{w:4,t:"Epektibong Komunikasyon at Pakikinig",o:["Natukoy ang mga elemento at hadlang sa epektibong komunikasyon","Naipaliwanag ang kahalagahan ng aktibong pakikinig at empatiya","Naipakita ang maayos at mapagalang komunikasyon sa iba't ibang sitwasyon"]},{w:5,t:"Pagresolba ng Hidwaan",o:["Natukoy ang mga sanhi at uri ng hidwaan sa pagitan ng mga tao","Naipaliwanag ang mga hakbang sa maayos na pagresolba ng hidwaan","Naipakita ang kakayahang malutas ng hidwaan nang mapayapa at makatarungan"]},{w:6,t:"Pakikiisa at Paglilingkod sa Komunidad",o:["Nakilala ang sariling papel at responsibilidad bilang miyembro ng komunidad","Natukoy ang mga paraan ng aktibong pakikilahok sa komunidad","Naipakita ang malasakit at pagkukusang-loob na tumulong sa kapuwa"]},{w:7,t:"Pagpapahalaga sa Pagkakaiba-iba",o:["Naipaliwanag ang kahulugan at kahalagahan ng diversity sa lipunan","Natukoy ang mga paraan ng pagtataguyod ng inklusibo at anti-diskriminasyon","Napahahalagahan ang pagkakaiba-iba bilang kayamanan ng lipunan"]},{w:8,t:"Bayanihan at Solidaridad",o:["Naipaliwanag ang konsepto ng bayanihan at solidaridad sa kulturang Pilipino","Natukoy ang mga halimbawa ng bayanihan sa kasaysayan at kasalukuyan","Naipakita ang diwa ng bayanihan sa paaralan, tahanan, at komunidad"]}]},3:{title:"Lipunan at Kalikasan",weeks:[{w:1,t:"Pagmamahal sa Bayan",o:["Naipaliwanag ang kahulugan at kahalagahan ng pagmamahal sa bayan","Natukoy ang iba't ibang paraan ng pagpapakita ng pagmamahal sa Pilipinas","Naipakita ang tunay na pagmamahal sa bayan sa pamamagitan ng kongkretong gawa"]},{w:2,t:"Responsableng Mamamayan",o:["Natukoy ang mga katangian at katungkulan ng responsableng mamamayan","Naipaliwanag ang ugnayan ng karapatan at responsibilidad bilang mamamayan","Naipakita ang pagiging aktibo at responsableng mamamayan"]},{w:3,t:"Pagpapahalaga sa Kulturang Pilipino",o:["Nakilala ang mga natatanging yaman at aspeto ng kulturang Pilipino","Naipaliwanag ang kahalagahan ng pagpapanatili ng kultura sa gitna ng globalisasyon","Naipakita ang pagmamahal sa kultura at tradisyong Pilipino"]},{w:4,t:"Pangangalaga sa Kalikasan",o:["Natukoy ang mga pangunahing suliranin sa kapaligiran ng Pilipinas","Naipaliwanag ang responsibilidad ng tao sa kalikasan","Naipakita ang mga kongkretong gawa para sa pangangalaga ng kalikasan"]},{w:5,t:"Sustainable Living at Kalikasan",o:["Naipaliwanag ang konsepto ng sustainable development at sustainable living","Natukoy ang mga hakbang tungo sa mas sustainable na pamumuhay","Naipakita ang pangako sa pangangalaga ng kalikasan para sa susunod na henerasyon"]},{w:6,t:"Teknolohiya at Responsableng Paggamit",o:["Natukoy ang mga positibo at negatibong epekto ng teknolohiya at social media","Naipaliwanag ang konsepto ng digital citizenship","Naipakita ang responsableng paggamit ng teknolohiya"]},{w:7,t:"Pagiging Pilipino sa Gitna ng Globalisasyon",o:["Naipaliwanag ang konsepto ng globalisasyon at ang mga epekto nito sa kulturang Pilipino","Natukoy ang mga paraan ng pagpapanatili ng pagkakakilanlang Pilipino","Napahahalagahan ang sariling pagkakakilanlang Pilipino"]},{w:8,t:"Pangwakas: Sintesis ng Pagpapakatao",o:["Naibuod ang mga pangunahing aral ng EsP Grade 8","Naiugnay ang mga natutunan sa mga kongkretong sitwasyon sa buhay","Naipahayag ang personal na pangako para sa pagpapabuti ng sarili, relasyon, at lipunan"]}]}},9:{1:{title:"Moralidad at Birtud",weeks:[{w:1,t:"Kalikasan ng Tao at Moralidad",o:["Naipaliwanag ang kalikasan ng tao bilang isang moral na nilalang","Natukoy ang ugnayan ng moralidad, kalayaan, at responsibilidad","Napahahalagahan ang kahalagahan ng pagiging moral na tao"]},{w:2,t:"Pamantayang Moral at Etikal na Pamumuhay",o:["Naipaliwanag ang kahulugan ng moral na pamantayan at mga pinagmulan nito","Natukoy ang iba't ibang pananaw ng etika","Naipakita ang paggamit ng moral na pamantayan sa pagpapasya"]},{w:3,t:"Birtud at Bisyo",o:["Naipaliwanag ang kahulugan ng birtud at bisyo sa pilosopiyang moral","Natukoy ang mga pangunahing birtud at kung paano ito maituturo","Naipakita ang aktibong paglinang ng mga birtud at pag-iwas sa mga bisyo"]},{w:4,t:"Prudensiya: Ang Birtud ng Wastong Pagpapasya",o:["Naipaliwanag ang kahulugan at kahalagahan ng prudensiya","Natukoy ang mga hakbang ng marunong at mapagmalasakit na pagpapasya","Naipakita ang prudensiya sa mga pagpapasyang nahaharap sa kabataan"]},{w:5,t:"Katarungan: Pagbibigay ng Nararapat",o:["Naipaliwanag ang kahulugan ng katarungan bilang pagbibigay ng nararapat","Natukoy ang iba't ibang anyo ng katarungan","Naipakita ang pagiging makatarungan sa mga relasyon at sitwasyon"]},{w:6,t:"Katapatan at Integridad",o:["Naipaliwanag ang kahulugan ng katapatan at integridad bilang mga birtud","Natukoy ang mga hamon sa pagpapanatili ng katapatan at integridad ngayon","Naipakita ang katapatan at integridad sa paaralan, tahanan, at online"]},{w:7,t:"Katatagan ng Loob at Pagtitimpi",o:["Naipaliwanag ang kahulugan ng fortitude at temperance bilang pangunahing birtud","Natukoy ang mga sitwasyon na nangangailangan ng katatagan ng loob","Naipakita ang katatagan ng loob at pagtitimpi sa hamon ng buhay"]},{w:8,t:"Birtud sa Pang-araw-araw na Buhay",o:["Naibuod ang apat na pangunahing birtud at ang kanilang papel","Naiugnay ang mga birtud sa kongkretong sitwasyon sa buhay ng kabataan","Naipakita ang pangako sa aktibong paglinang ng mga birtud"]}]},2:{title:"Relasyon at Responsibilidad sa Lipunan",weeks:[{w:1,t:"Pagpapahalaga sa Buhay ng Tao",o:["Naipaliwanag ang malalim na kahalagahan ng buhay ng tao","Natukoy ang mga kontemporaryong banta sa kahalagahan ng buhay ng tao","Naipakita ang malalim na pagpapahalaga sa sariling buhay at buhay ng kapuwa"]},{w:2,t:"Responsibilidad sa Kapuwa at Lipunan",o:["Natukoy ang mga responsibilidad ng indibidwal sa kapuwa at sa malawak na lipunan","Naipaliwanag ang ugnayan ng indibidwal na kalayaan at panlipunang responsibilidad","Naipakita ang pagiging responsableng miyembro ng lipunan"]},{w:3,t:"Katarungang Panlipunan",o:["Naipaliwanag ang konsepto ng katarungang panlipunan at ang mga prinsipyo nito","Natukoy ang mga isyu ng katarungang panlipunan sa kontekstong Pilipino","Naipakita ang pagtataguyod ng katarungang panlipunan"]},{w:4,t:"Karapatang Pantao at Pananagutan",o:["Naipaliwanag ang kaugnayan ng karapatang pantao at dignidad ng tao","Natukoy ang mga paglabag sa karapatang pantao sa lokal at pandaigdigang konteksto","Naipakita ang pagtataguyod at proteksyon ng karapatang pantao"]},{w:5,t:"Katotohanan at Media Literacy",o:["Naipaliwanag ang kahalagahan ng katotohanan at fact-checking sa panahon ng fake news","Natukoy ang mga estratehiya ng media literacy para sa kabataan","Naipakita ang responsableng paggamit at pagbabahagi ng impormasyon"]},{w:6,t:"Volunteer Work at Paglilingkod sa Kapuwa",o:["Natukoy ang kahalagahan ng volunteer work at community service","Naipaliwanag ang iba't ibang anyo at oportunidad ng paglilingkod para sa kabataan","Naipakita ang pagkukusang-loob at malasakit sa kapuwa"]},{w:7,t:"Pilipino Bilang Miyembro ng Global na Komunidad",o:["Nakilala ang papel ng Pilipino bilang miyembro ng pandaigdigang komunidad","Natukoy ang mga isyung pang-global na may kaugnayan sa kabataang Pilipino","Naipakita ang pandaigdigang malasakit at responsibilidad bilang global citizen"]},{w:8,t:"Pagiging Mabuting Mamamayan: Sintesis",o:["Naibuod ang mga katangian at responsibilidad ng mabuting mamamayan","Naiugnay ang lahat ng natutunan sa mga kongkretong hakbang ng pagbabago","Naipahayag ang pangako sa aktibong pakikilahok at paglilingkod sa lipunan"]}]},3:{title:"Bansa, Kultura at Kalikasan",weeks:[{w:1,t:"Nasyonalismo at Pagmamahal sa Bayan",o:["Naipaliwanag ang kahulugan ng nasyonalismo at ang kaibahan nito sa ultra-nationalism","Natukoy ang mga paraan ng pagpapakita ng tunay na nasyonalismo","Napahahalagahan ang kasaysayan at kultura ng Pilipinas"]},{w:2,t:"Pagkakakilanlang Pilipino sa Modernong Panahon",o:["Natukoy ang mga hamon ng pagpapanatili ng pagkakakilanlang Pilipino sa globalisasyon","Naipaliwanag ang ugnayan ng tradisyon, pagbabago, at pagkakakilanlan","Naipakita ang pagpapahalaga sa sariling pagkakakilanlang Pilipino"]},{w:3,t:"Kalikasan at Pangangalaga ng Kapaligiran",o:["Naipaliwanag ang ugnayan ng tao at kalikasan sa kontekstong Pilipino","Natukoy ang mga pangunahing suliranin sa kapaligiran na nakaaapekto sa Pilipinas","Naipakita ang mga kongkretong hakbang sa pangangalaga ng kalikasan"]},{w:4,t:"Climate Change at Pilipinas",o:["Naipaliwanag ang konsepto ng climate change at ang mga epekto nito sa Pilipinas","Natukoy ang mga adaptasyon at mitigation strategies","Naipakita ang mga hakbang bilang kabataang tugon sa climate change"]},{w:5,t:"Integral Ecology",o:["Naipaliwanag ang konsepto ng integral ecology","Natukoy ang mga aral ng Laudato Si na may kaugnayan sa pag-aalaga ng kalikasan","Naipakita ang holistic approach sa pangangalaga ng kalikasan at kapuwa tao"]},{w:6,t:"Sustainable Living at Responsible Consumption",o:["Natukoy ang mga prinsipyo ng sustainable living at responsible consumption","Naipaliwanag ang konsepto ng zero-waste lifestyle","Naipakita ang mga praktikal na hakbang tungo sa mas sustainable na pamumuhay"]},{w:7,t:"Pilipinas at Pandaigdigang Pakikiisa para sa Kalikasan",o:["Nakilala ang papel ng Pilipinas sa mga internasyonal na kasunduan para sa kalikasan","Natukoy ang mga global na kilusan na may partisipasyon ng kabataan","Naipakita ang pagmamahal sa Pilipinas at mundo"]},{w:8,t:"Pangwakas: Responsableng Pilipino, Responsableng Mamamayan ng Mundo",o:["Naibuod ang mga pangunahing aral ng EsP Grade 9","Naiugnay ang mga natutunan sa isang personal na plano ng aksyon","Naipahayag ang pangako sa pagiging responsableng Pilipino at miyembro ng pandaigdigang komunidad"]}]}},10:{1:{title:"Likas na Batas Moral",weeks:[{w:1,t:"Kahulugan at Katangian ng Likas na Batas Moral",o:["Naipaliwanag ang kahulugan ng Likas na Batas Moral at ang pagkakaiba nito sa positibong batas","Natukoy ang mga katangian ng Likas na Batas Moral: unibersal, hindi nagbabago, naaabot ng katwiran","Napahahalagahan ang Likas na Batas Moral bilang pundasyon ng tamang pamumuhay"]},{w:2,t:"Pinagmulan at Pundasyon ng Likas na Batas Moral",o:["Naipaliwanag ang pinagmulan ng Likas na Batas Moral mula sa kalikasan ng tao","Natukoy ang mga pundasyon ng Likas na Batas Moral sa pilosopiya","Naiugnay ang Likas na Batas Moral sa likas na mga pangangailangan at layunin ng tao"]},{w:3,t:"Likas na Batas Moral at Banal na Batas",o:["Naipaliwanag ang ugnayan ng Likas na Batas Moral at Banal na Batas","Natukoy ang pagkakatulad at pagkakaiba ng dalawang uri ng batas","Napahahalagahan ang papel ng pananampalataya at katwiran sa moral na pamumuhay"]},{w:4,t:"Likas na Batas Moral at Batas Sibil",o:["Naipaliwanag ang ugnayan ng Likas na Batas Moral at Batas Sibil","Natukoy ang mga sitwasyon kung saan ang batas sibil ay sumasalungat sa Likas na Batas Moral","Naipakita ang tamang pamamaraan ng pagpapasya sa gitna ng magkasalungat na batas"]},{w:5,t:"Aplikasyon ng Likas na Batas Moral sa Kontemporaryong Isyu",o:["Naipriyanidad ang mga kontemporaryong etikal na isyu sa pamamagitan ng Likas na Batas Moral","Natukoy ang mga aplikasyon ng Likas na Batas Moral sa mga modernong isyu","Naipakita ang paggamit ng Likas na Batas Moral bilang gabay sa pagpapasya"]},{w:6,t:"Likas na Batas Moral at Bioetika",o:["Naipaliwanag ang konsepto ng bioetika at ang papel ng Likas na Batas Moral dito","Natukoy ang mga etikal na isyu sa larangan ng medisina, agham, at teknolohiya","Naipakita ang kritikal na pagsusuri ng mga bioethical na usapin"]},{w:7,t:"Likas na Batas Moral at Social Ethics",o:["Naipaliwanag ang social ethics batay sa Likas na Batas Moral at Catholic Social Teaching","Natukoy ang mga prinsipyo ng CST: dignidad, kabutihang panlahat, subsidyaridad, solidaridad","Naipakita ang pagtataguyod ng katarungang panlipunan"]},{w:8,t:"Pagbubuod: Likas na Batas Moral Bilang Gabay sa Buhay",o:["Naibuod ang mga pangunahing konsepto at prinsipyo ng Likas na Batas Moral","Naiugnay ang mga prinsipyo ng Likas na Batas Moral sa mga kongkretong sitwasyon","Naipakita ang pagtanggap at pagsasabuhay ng Likas na Batas Moral"]}]},2:{title:"Paghubog ng Konsensiya",weeks:[{w:1,t:"Kahulugan at Kalikasan ng Konsensiya",o:["Naipaliwanag ang kahulugan at kalikasan ng konsensiya bilang pinakamataas na moral na paghuhukom","Natukoy ang mga uri ng konsensiya: tama/mali, tiyak/duda, maingat/mapusok","Napahahalagahan ang konsensiya bilang boses ng Diyos sa puso ng bawat tao"]},{w:2,t:"Ang Konsensiya Bilang Pinakamataas na Hukom",o:["Naipaliwanag ang papel ng konsensiya sa moral na pagpapasya ng tao","Natukoy ang mga katangian ng mature at well-formed na konsensiya","Naipakita ang pagsunod sa tawag ng tama at malinaw na konsensiya"]},{w:3,t:"Mga Salik sa Pagbuo ng Konsensiya",o:["Natukoy ang mga salik na nakaaapekto sa pagbuo ng konsensiya","Naipaliwanag ang proseso ng pagbuo ng konsensiya mula pagkabata hanggang pagtanda","Naipakita ang mga kongkretong paraan ng aktibong pagpapaunlad ng sariling konsensiya"]},{w:4,t:"Ang Maling Konsensiya at mga Sanhi Nito",o:["Naipaliwanag ang konsepto ng maling konsensiya at kung paano ito nabubuo","Natukoy ang mga sanhi ng maling konsensiya: kamangmangan, masamang ugali, maling impluwensiya","Naipakita ang mga pamamaraan ng pagwawasto at pagpapabuti ng maling konsensiya"]},{w:5,t:"Paghubog ng Konsensiya batay sa Likas na Batas Moral",o:["Naipaliwanag ang proseso ng paghubog ng konsensiya sa pamamagitan ng Likas na Batas Moral","Natukoy ang mga hakbang sa paghubog ng konsensiya: kaalaman, pagmumuni-muni, at pagkilos","Naipakita ang pagsasabuhay ng mature na konsensiya na nakabatay sa Likas na Batas Moral"]},{w:6,t:"Konsensiya at Peer Pressure sa Panahon ng Social Media",o:["Naipaliwanag ang impluwensiya ng peer pressure at social media sa konsensiya ng kabataan","Natukoy ang mga estratehiya para sa pagpapanatili ng matatag na konsensiya","Naipakita ang kakayahang manatiling tapat sa sariling konsensiya sa harap ng presyon"]},{w:7,t:"Praktikal na Pagpapasya batay sa Konsensiya",o:["Naipaliwanag ang proseso ng moral na pagpapasya batay sa well-formed na konsensiya","Natukoy ang mga totoong-buhay na sitwasyon na nangangailangan ng konsyensyal na pagpapasya","Naipakita ang mga hakbang ng konsyensyal na pagpapasya sa mga hamon ng kabataan"]},{w:8,t:"Pangako sa Pamumuhay na may Konsensiya",o:["Naibuod ang mga pangunahing aral ng paghubog ng konsensiya","Naiugnay ang konsensiya sa mga kongkretong pagpapasya at pamumuhay","Naipahayag ang personal na pangako sa pamumuhay na gabay ng maayos at mature na konsensiya"]}]},3:{title:"Dignidad, Katarungan, at Kapakanan ng Lahat",weeks:[{w:1,t:"Dignidad ng Tao at Karapatang Pantao",o:["Naipaliwanag ang malalim na pundasyon ng dignidad ng tao","Natukoy ang mga kontemporaryong isyu ng paglabag sa dignidad ng tao","Naipakita ang aktibong pagtataguyod ng dignidad ng bawat tao"]},{w:2,t:"Katarungang Panlipunan at Common Good",o:["Naipaliwanag ang katarungang panlipunan at kabutihang panlahat","Natukoy ang mga paraan ng pagkamit ng katarungang panlipunan","Naipakita ang pagtataguyod ng kabutihang panlahat higit sa sariling interes"]},{w:3,t:"Subsidyaridad at Solidaridad",o:["Naipaliwanag ang mga prinsipyo ng subsidyaridad at solidaridad","Natukoy ang mga aplikasyon ng subsidyaridad at solidaridad sa lipunang Pilipino","Naipakita ang pagtataguyod ng subsidyaridad at solidaridad"]},{w:4,t:"Kalikasan Bilang Pamana ng Sangkatauhan",o:["Naipaliwanag ang kalikasan bilang pamana ng buong sangkatauhan","Natukoy ang responsibilidad ng kasalukuyang henerasyon sa pangangalaga ng kalikasan","Naipakita ang mga aktibong hakbang sa pangangalaga ng kalikasan"]},{w:5,t:"Etikal na Isyu na May Kaugnayan sa Buhay",o:["Natukoy ang mga etikal na isyu na may kaugnayan sa pagpapahalaga sa buhay ng tao","Naipaliwanag ang moral na pagtingin sa mga isyung ito batay sa Likas na Batas Moral","Naipakita ang maingat at mapagmahal na diskusyon ng mga sensitibong etikal na isyu"]},{w:6,t:"Kabataan Bilang Ahente ng Pagbabago",o:["Naipaliwanag ang papel ng kabataan bilang aktibong ahente ng positibong pagbabago","Natukoy ang mga kongkretong paraan ng pamumuno at paglilingkod ng kabataan","Naipakita ang pangako sa pagiging kabataan na nagsisilbing pag-asa ng bayan"]},{w:7,t:"Integrasyon: Moral na Pamumuhay sa Modernong Panahon",o:["Naiugnay ang lahat ng natutunan sa holistic na moral na pamumuhay","Natukoy ang mga hamon ng moral na pamumuhay sa modernong panahon","Naipakita ang pangako sa patuloy na moral na paglago at pagbabago"]},{w:8,t:"Pangwakas: Ang Aking Pangako Bilang Moral na Pilipino",o:["Naibuod ang lahat ng mahahalagang aral ng EsP Grade 10","Naipaliwanag ang personal na pag-unawa sa pagiging moral na tao at Pilipino","Naipahayag ang malinaw na personal na pangako sa moral na pamumuhay"]}]}}};
+
+var curType='dlp', genData=null;
+
+document.getElementById('grSel').addEventListener('change',function(){
+  var g=this.value,tm=document.getElementById('tmSel'),wk=document.getElementById('wkSel');
+  tm.disabled=!g; tm.value=''; wk.disabled=true;
+  wk.innerHTML='<option value="">— Pumili ng week —</option>';
+  document.getElementById('topicInp').value='';
+  document.getElementById('objInp').value='';
+});
+document.getElementById('tmSel').addEventListener('change',function(){
+  var g=document.getElementById('grSel').value,t=this.value,wk=document.getElementById('wkSel');
+  wk.innerHTML='<option value="">— Pumili ng week —</option>';
+  wk.disabled=!t;
+  document.getElementById('topicInp').value='';
+  document.getElementById('objInp').value='';
+  if(g&&t&&CUR[g]&&CUR[g][t]){
+    CUR[g][t].weeks.forEach(function(w){
+      var o=document.createElement('option');
+      o.value=w.w; o.textContent='Week '+w.w+': '+w.t; wk.appendChild(o);
+    });
+  }
+});
+document.getElementById('wkSel').addEventListener('change',function(){
+  var g=document.getElementById('grSel').value,t=document.getElementById('tmSel').value,w=this.value;
+  if(g&&t&&w&&CUR[g]&&CUR[g][t]){
+    var wd=CUR[g][t].weeks.find(function(x){return x.w==w;});
+    if(wd){document.getElementById('topicInp').value=wd.t; document.getElementById('objInp').value=wd.o.join('\n');}
+  }
+});
+
+function setType(t){
+  curType=t;
+  ['dlp','exemplar','assessment'].forEach(function(x){
+    document.getElementById({dlp:'btnDLP',exemplar:'btnEX',assessment:'btnAS'}[x]).classList.toggle('on',x===t);
+  });
+}
+
+function showNotif(msg,err){
+  var n=document.getElementById('notif');
+  n.textContent=msg; n.style.background=err?'#A32D2D':'#0F6E56';
+  n.classList.add('show'); setTimeout(function(){n.classList.remove('show');},3500);
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escw(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function tlbl(t){return{dlp:'Lesson Plan (DLP)',exemplar:'Lesson Exemplar',assessment:'Assessment'}[t]||t;}
+
+async function doGen(){
+  var grade=document.getElementById('grSel').value;
+  var topic=document.getElementById('topicInp').value.trim();
+  var objs=document.getElementById('objInp').value.trim();
+  if(!grade){showNotif('⚠ Pumili muna ng grade level.',true);return;}
+  if(!topic){showNotif('⚠ Maglagay ng topic/paksa.',true);return;}
+  if(!objs){showNotif('⚠ Maglagay ng mga learning objectives.',true);return;}
+  var term=document.getElementById('tmSel').value||'—';
+  var week=document.getElementById('wkSel').value||'—';
+  var sess=document.getElementById('sessSel').value;
+  var sec=document.getElementById('secInp').value||'';
+  var ctx=document.getElementById('ctxInp').value||'';
+  var btn=document.getElementById('genBtn');
+  btn.disabled=true; btn.textContent='⏳ Generating…';
+  document.getElementById('outPanel').innerHTML='<div class="loading"><div class="spin"></div><p style="font-weight:600">Nag-generate ng '+tlbl(curType)+'…</p><p>Pinoproseso ng AI — ilang sandali lang</p></div>';
+  try{
+    var data=await callAPI(curType,{grade:grade,term:term,week:week,topic:topic,objs:objs,sess:sess,sec:sec,ctx:ctx});
+    genData={type:curType,data:data,meta:{grade:grade,term:term,week:week,topic:topic,sess:sess,sec:sec}};
+    renderOut(genData);
+    showNotif('✓ Nagawa na ang '+tlbl(curType)+'!');
+  }catch(e){
+    console.error(e);
+    showNotif('✕ '+e.message,true);
+    document.getElementById('outPanel').innerHTML='<div class="empty"><div class="eic">⚠️</div><h3>May naganap na error</h3><p>'+esc(e.message)+'<br><br>Subukan ulit.</p></div>';
+  }finally{
+    btn.disabled=false; btn.textContent='✨ Generate';
+  }
+}
+
+// ── API key helpers ──────────────────────────────────────────────
+function onProviderChange(){
+  var p=document.getElementById('providerSel').value;
+  document.getElementById('keyLabel').textContent=p==='gemini'?'Google AI Studio API Key':'Anthropic API Key';
+  document.getElementById('keyHint').innerHTML=p==='gemini'
+    ?'Get your free key: <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--g)">aistudio.google.com/app/apikey</a>'
+    :'Get your key: <a href="https://platform.anthropic.com/api-keys" target="_blank" style="color:var(--g)">platform.anthropic.com/api-keys</a>';
+  // restore saved key for this provider
+  var saved=sessionStorage.getItem('esp_key_'+p)||'';
+  document.getElementById('apiKeyInp').value=saved;
+}
+function saveKey(){
+  var p=document.getElementById('providerSel').value;
+  sessionStorage.setItem('esp_key_'+p, document.getElementById('apiKeyInp').value);
+}
+function toggleKey(){
+  var inp=document.getElementById('apiKeyInp');
+  inp.type=inp.type==='password'?'text':'password';
+}
+// restore key on load
+(function(){
+  var saved=sessionStorage.getItem('esp_key_anthropic')||'';
+  if(saved)document.getElementById('apiKeyInp').value=saved;
+})();
+
+// ── JSON helpers ─────────────────────────────────────────────────
+function parseAIText(raw){
+  var text=raw.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+  var s=text.indexOf('{'), e=text.lastIndexOf('}');
+  if(s===-1||e===-1)throw new Error('Walang JSON sa AI response. Subukan ulit.');
+  var jsonStr=text.substring(s,e+1);
+  try{return JSON.parse(jsonStr);}catch(e1){
+    try{return repairJSON(jsonStr);}catch(e2){
+      throw new Error('JSON parse error — '+e1.message+'. Subukan ulit o bawasan ang sessions.');
+    }
+  }
+}
+function repairJSON(s){
+  var depth=0,inStr=false,esc=false,last=-1;
+  for(var i=0;i<s.length;i++){
+    var c=s[i];
+    if(esc){esc=false;continue;}
+    if(c==='\\'&&inStr){esc=true;continue;}
+    if(c==='"'){inStr=!inStr;continue;}
+    if(inStr)continue;
+    if(c==='{'||c==='[')depth++;
+    if(c==='}'||c===']'){depth--;if(depth===0)last=i;}
+  }
+  if(last<1)throw new Error('Cannot repair JSON');
+  return JSON.parse(s.substring(0,last+1));
+}
+
+// ── Prompt builder ───────────────────────────────────────────────
+function buildPrompt(type,c){
+  var concise='CONCISENESS RULE (STRICT): Every JSON string value must be under 60 words. Short, action-oriented sentences only. No paragraphs inside JSON.';
+  var base='Ikaw ay isang eksperto sa MATATAG curriculum ng DepEd Pilipinas, partikular sa Edukasyon sa Pagpapakatao (EsP) para sa Junior High School.\n\nSCHOOL: Naga City Science High School | Leon SA Aureus St., Gimenez Park Subd., Balatas, Naga City\nDIVISION: Schools Division of Camarines Sur | Region V\nTEACHER: Seth G. Trinidad, Teacher III\nGRADE: '+c.grade+' | TERM: '+c.term+' | WEEK: '+c.week+'\nSECTION: '+(c.sec||'N/A')+' | SESSIONS: '+c.sess+' x 60 min\nPAKSA: '+c.topic+'\nOBJECTIVES:\n'+c.objs+'\nCONTEXT: '+(c.ctx||'Wala.')+'\n\n'+concise+'\n\nLANGUAGE: Bilingual (Filipino-English code-switching).\nFRAMEWORK: MATATAG 4-stage: Engage → Explore → Experience → Empathize\nGUIDELINES: I-integrate ang current events kung applicable. Gumamit ng gamified elements kung angkop. Angkop sa Grade '+c.grade+'.\nOUTPUT: Start with { and end with }. VALID JSON only — zero markdown, zero backticks, zero preamble.';
+
+  if(type==='dlp') return base+'\n\nTASK: Gumawa ng Detailed Lesson Plan (DLP) para sa buong linggo ('+c.sess+' sessions, 60 min bawat isa).\n\nSCHEMA:\n{"content_standard":"1 sentence","performance_standard":"1 sentence","learning_competencies":["comp 1","comp 2"],"specific_objectives":["obj 1","obj 2","obj 3"],"topic":"string","references":["DepEd MATATAG EsP Grade '+c.grade+' CG","..."],"materials":["item 1","item 2"],"values_focus":"1 sentence","sessions":[{"day":1,"focus":"1 phrase","engage":{"duration":"10 min","activity":"1-2 sentences","teacher_guide":"1-2 sentences"},"explore":{"duration":"15 min","activity":"1-2 sentences","teacher_guide":"1-2 sentences"},"experience":{"duration":"20 min","activity":"1-2 sentences","teacher_guide":"1-2 sentences"},"empathize":{"duration":"10 min","activity":"1-2 sentences","teacher_guide":"1-2 sentences"},"assessment":"1 sentence","assignment":"1 sentence"}],"summative_assessment":"2 sentences","remarks":""}\n\nGumawa ng EXACTLY '+c.sess+' session objects. Progresibo: Day 1=intro, Day '+c.sess+'=synthesis.';
+
+  if(type==='exemplar') return base+'\n\nTASK: Gumawa ng Lesson Exemplar — teacher script para sa pinakasentral na session.\n\nSCHEMA:\n{"session_title":"string","session_focus":"1 sentence","materials_needed":["item 1","item 2"],"classroom_setup":"1 sentence","engage":{"duration":"10 min","teacher_script":"TEACHER: [3-5 sentences of exact dialogue]","student_activity":"1 sentence","expected_responses":"1-2 sample responses","transition":"1 sentence","teacher_tips":"1 sentence"},"explore":{"duration":"15 min","teacher_script":"TEACHER: [3-5 sentences]","student_activity":"1 sentence","expected_responses":"1-2 responses","transition":"1 sentence","teacher_tips":"1 sentence"},"experience":{"duration":"20 min","teacher_script":"TEACHER: [3-5 sentences]","student_activity":"1 sentence","expected_responses":"1-2 responses","transition":"1 sentence","teacher_tips":"1 sentence"},"empathize":{"duration":"10 min","teacher_script":"TEACHER: [3-5 sentences]","student_activity":"1 sentence","expected_responses":"1-2 responses","teacher_tips":"1 sentence"},"closing":"2 sentences","differentiated_instruction":"2 sentences","common_misconceptions":"2 sentences"}';
+
+  return base+'\n\nTASK: Gumawa ng Assessment — EXACTLY 10 multiple choice items at EXACTLY 2 essay prompts.\n\nSCHEMA:\n{"title":"string","instructions":"1 sentence","part_a":{"label":"Part A: Multiple Choice (10 points)","instructions":"Piliin ang pinakaangkop na sagot.","items":[{"number":1,"question":"string","choices":["A. ...","B. ...","C. ...","D. ..."],"answer":"A","explanation":"1 sentence"}]},"part_b":{"label":"Part B: Essay at Reflection (20 points)","instructions":"Sagutin nang buo at malinaw.","items":[{"number":1,"prompt":"string","points":10,"rubric":{"excellent_10":"1 sentence","satisfactory_7":"1 sentence","developing_4":"1 sentence","beginning_1":"1 sentence"}}]},"total_points":30}';
+}
+
+// ── Main API dispatcher ──────────────────────────────────────────
+async function callAPI(type,c){
+  var provider=document.getElementById('providerSel').value;
+  var apiKey=document.getElementById('apiKeyInp').value.trim();
+  if(!apiKey)throw new Error('Walang API key. I-paste ang iyong API key sa settings sa taas.');
+  var prompt=buildPrompt(type,c);
+  if(provider==='gemini') return callGemini(prompt,type,apiKey);
+  return callAnthropic(prompt,type,apiKey);
+}
+
+async function callAnthropic(prompt,type,apiKey){
+  var maxT=type==='dlp'?8000:type==='exemplar'?6000:4000;
+  var res=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxT,messages:[{role:'user',content:prompt}]})
+  });
+  if(!res.ok){
+    var e=await res.json();
+    var msg=e.error&&e.error.message?e.error.message:'Anthropic API error '+res.status;
+    if(res.status===401)msg='Invalid API key. I-check ang iyong Anthropic API key.';
+    throw new Error(msg);
+  }
+  var r=await res.json();
+  return parseAIText(r.content[0].text);
+}
+
+async function callGemini(prompt,type,apiKey){
+  var maxT=type==='dlp'?8192:type==='exemplar'?6144:4096;
+  var url='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(apiKey);
+  var res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt}]}],
+      generationConfig:{maxOutputTokens:maxT,temperature:0.7}
+    })
+  });
+  if(!res.ok){
+    var e=await res.json();
+    var msg=e.error&&e.error.message?e.error.message:'Gemini API error '+res.status;
+    if(res.status===400)msg='Invalid Gemini API key. I-check ang iyong Google AI Studio key.';
+    throw new Error(msg);
+  }
+  var r=await res.json();
+  var text=r.candidates&&r.candidates[0]&&r.candidates[0].content&&r.candidates[0].content.parts&&r.candidates[0].content.parts[0]?r.candidates[0].content.parts[0].text:null;
+  if(!text)throw new Error('Walang response mula sa Gemini. Subukan ulit.');
+  return parseAIText(text);
+}
+
+function ch(t){return cardH(t);}
+function cardH(t,icon,meta){var icon2=icon||'📋',meta2=meta||'';return '<div class="card-h"><div class="card-t">'+icon2+' '+esc(t)+(meta2?'<span class="tag">'+esc(meta2)+'</span>':'')+'</div></div>';}
+function igrid(m){return '<div class="igrid"><div><b>Guro:</b> Seth G. Trinidad, T-III</div><div><b>Petsa:</b> '+new Date().toLocaleDateString('fil-PH')+'</div><div><b>Paksa:</b> '+esc(m.topic)+'</div><div><b>Seksyon:</b> '+esc(m.sec||'—')+'</div><div><b>Term/Week:</b> Term '+m.term+', Week '+m.week+'</div><div><b>Division:</b> SDO Camarines Sur, R-V</div></div>';}
+function xbar(t,m){return '<div class="expbar"><button class="expbtn" onclick="doExport(\''+t+'\')">📥 I-download bilang Word (.doc)</button><button class="clrbtn" onclick="doClear()">I-clear</button><span style="flex:1;text-align:right;font-size:11px;color:var(--mu)">Grade '+m.grade+' · T'+m.term+' · W'+m.week+'</span></div>';}
+
+function renderOut(gd){
+  var p=document.getElementById('outPanel');
+  if(gd.type==='dlp')p.innerHTML=renderDLP(gd.data,gd.meta);
+  else if(gd.type==='exemplar')p.innerHTML=renderEx(gd.data,gd.meta);
+  else p.innerHTML=renderAs(gd.data,gd.meta);
+}
+
+function renderDLP(d,m){
+  var h='<div class="card">'+cardH('Detailed Lesson Plan (DLP)','📄','Grade '+m.grade+' · Term '+m.term+' · Week '+m.week)+'<div class="card-b">'+igrid(m);
+  h+='<div class="el"><div class="el-l">Content standard</div><textarea class="ec" rows="2">'+esc(d.content_standard||'')+'</textarea></div>';
+  h+='<div class="el"><div class="el-l">Performance standard</div><textarea class="ec" rows="2">'+esc(d.performance_standard||'')+'</textarea></div>';
+  h+='<div class="el"><div class="el-l">Learning competencies</div><div class="olist">'+(d.learning_competencies||[]).map(function(o){return '<div class="oit"><span class="odot">✦</span><span contenteditable="true">'+esc(o)+'</span></div>';}).join('')+'</div></div>';
+  h+='<div class="el"><div class="el-l">Specific objectives</div><div class="olist">'+(d.specific_objectives||[]).map(function(o){return '<div class="oit"><span class="odot">▸</span><span contenteditable="true">'+esc(o)+'</span></div>';}).join('')+'</div></div>';
+  h+='<div class="tcols"><div class="el"><div class="el-l">References / sanggunian</div><textarea class="ec" rows="3">'+esc((d.references||[]).join('\n'))+'</textarea></div><div class="el"><div class="el-l">Materials / kagamitan</div><textarea class="ec" rows="3">'+esc((d.materials||[]).join('\n'))+'</textarea></div></div>';
+  h+='<div class="el"><div class="el-l">Values / pagpapahalaga focus</div><textarea class="ec" rows="1">'+esc(d.values_focus||'')+'</textarea></div></div></div>';
+  var ss=d.sessions||[];
+  if(ss.length){
+    h+='<div class="card"><div class="card-h"><div class="card-t">📅 Mga session / araw-araw na plano</div></div><div class="card-b">';
+    h+='<div class="dtabs">'+ss.map(function(s,i){return '<button class="dtab'+(i===0?' on':'')+'" onclick="showDay('+i+')">Day '+s.day+'</button>';}).join('')+'</div>';
+    ss.forEach(function(s,i){
+      h+='<div id="dv'+i+'" style="display:'+(i===0?'block':'none')+'">';
+      h+='<div style="font-size:12px;font-weight:600;color:var(--mu);margin-bottom:10px;padding:6px 12px;background:var(--gl);border-radius:var(--r);border:1px solid #c5e0d8">Session focus: '+esc(s.focus||'')+'</div>';
+      h+='<div class="phases">';
+      [['engage','🔥 Engage','ph-en'],['explore','🔍 Explore','ph-ex'],['experience','⚡ Experience','ph-xp'],['empathize','💙 Empathize','ph-em']].forEach(function(ph){
+        var k=ph[0],lbl=ph[1],cls=ph[2],p=s[k]||{};
+        h+='<div class="ph"><div class="phh '+cls+'">'+lbl+' — '+esc(p.duration||'')+'</div><div class="phb"><div class="phs">Activity</div><div contenteditable="true">'+esc(p.activity||'')+'</div><div class="phs">Teacher guide</div><div contenteditable="true" style="font-style:italic;font-size:11px;color:var(--mu)">'+esc(p.teacher_guide||'')+'</div></div></div>';
+      });
+      h+='</div><div class="tcols" style="margin-top:10px"><div class="el"><div class="el-l">Assessment (Day '+s.day+')</div><textarea class="ec" rows="2">'+esc(s.assessment||'')+'</textarea></div><div class="el"><div class="el-l">Assignment / takdang-aralin</div><textarea class="ec" rows="2">'+esc(s.assignment||'')+'</textarea></div></div></div>';
+    });
+    h+='</div></div>';
+  }
+  h+='<div class="card"><div class="card-h"><div class="card-t">📊 Summative assessment (end of week)</div></div><div class="card-b"><textarea class="ec" rows="3">'+esc(d.summative_assessment||'')+'</textarea></div></div>';
+  h+='<div class="card"><div class="card-h"><div class="card-t">📝 Remarks</div></div><div class="card-b"><textarea class="ec" rows="2" placeholder="Punan pagkatapos ng leksyon…">'+esc(d.remarks||'')+'</textarea></div></div>';
+  h+=xbar('dlp',m); return h;
+}
+
+function renderEx(d,m){
+  var h='<div class="card">'+cardH('Lesson Exemplar — Teaching Script','📖','Grade '+m.grade+' · Term '+m.term+' · Week '+m.week)+'<div class="card-b">'+igrid(m);
+  h+='<div class="tcols"><div class="el"><div class="el-l">Session title</div><textarea class="ec" rows="1">'+esc(d.session_title||'')+'</textarea></div><div class="el"><div class="el-l">Session focus</div><textarea class="ec" rows="1">'+esc(d.session_focus||'')+'</textarea></div></div>';
+  h+='<div class="tcols"><div class="el"><div class="el-l">Kagamitan / materials</div><textarea class="ec" rows="3">'+esc((d.materials_needed||[]).join('\n'))+'</textarea></div><div class="el"><div class="el-l">Classroom setup</div><textarea class="ec" rows="3">'+esc(d.classroom_setup||'')+'</textarea></div></div></div></div>';
+  [['engage','🔥 Engage'],['explore','🔍 Explore'],['experience','⚡ Experience'],['empathize','💙 Empathize']].forEach(function(ph){
+    var k=ph[0],lbl=ph[1],p=d[k]||{};
+    h+='<div class="card"><div class="card-h"><div class="card-t">'+lbl+' <span style="font-size:12px;color:var(--mu);font-weight:400">'+esc(p.duration||'')+'</span></div></div><div class="card-b">';
+    h+='<div class="el"><div class="el-l">Teacher script</div><div class="scrip" contenteditable="true">'+esc(p.teacher_script||'')+'</div></div>';
+    h+='<div class="tcols"><div class="el"><div class="el-l">Student activity</div><textarea class="ec" rows="2">'+esc(p.student_activity||'')+'</textarea></div><div class="el"><div class="el-l">Expected responses</div><textarea class="ec" rows="2">'+esc(p.expected_responses||'')+'</textarea></div></div>';
+    h+='<div class="tcols"><div class="el"><div class="el-l">Teacher tips</div><textarea class="ec" rows="2">'+esc(p.teacher_tips||'')+'</textarea></div>'+(p.transition?'<div class="el"><div class="el-l">Transition</div><textarea class="ec" rows="2">'+esc(p.transition)+'</textarea></div>':'')+'</div></div></div>';
+  });
+  h+='<div class="card"><div class="card-h"><div class="card-t">🏁 Closing at differentiated instruction</div></div><div class="card-b"><div class="el"><div class="el-l">Closing / pagtatapos</div><textarea class="ec" rows="2">'+esc(d.closing||'')+'</textarea></div><div class="el"><div class="el-l">Differentiated instruction</div><textarea class="ec" rows="2">'+esc(d.differentiated_instruction||'')+'</textarea></div><div class="el"><div class="el-l">Common misconceptions at paano harapin</div><textarea class="ec" rows="2">'+esc(d.common_misconceptions||'')+'</textarea></div></div></div>';
+  h+=xbar('exemplar',m); return h;
+}
+
+function renderAs(d,m){
+  var h='<div class="card">'+cardH('Assessment / Pagsusulit','📝','Grade '+m.grade+' · Term '+m.term+' · Week '+m.week)+'<div class="card-b">'+igrid(m);
+  h+='<div class="el"><div class="el-l">Pamagat</div><textarea class="ec" rows="1">'+esc(d.title||'')+'</textarea></div>';
+  h+='<div class="el"><div class="el-l">Pangkalahatang panuto</div><textarea class="ec" rows="2">'+esc(d.instructions||'')+'</textarea></div></div></div>';
+  var pA=d.part_a||{};
+  h+='<div class="card"><div class="card-h"><div class="card-t">📋 '+esc(pA.label||'Part A: Multiple Choice')+'</div><div style="font-size:12px;color:var(--mu)">'+esc(pA.instructions||'')+'</div></div><div class="card-b">';
+  (pA.items||[]).forEach(function(it,i){
+    h+='<div class="mc-i"><div class="mc-q">'+(it.number||i+1)+'. '+esc(it.question||'')+'</div>';
+    (it.choices||[]).forEach(function(c){h+='<div class="mc-c'+(c.startsWith(it.answer)?' ok':'')+'">'+(c.startsWith(it.answer)?'✓ ':'')+esc(c)+'</div>';});
+    if(it.explanation)h+='<div style="font-size:11px;color:var(--mu);margin-top:6px;padding:5px 9px;background:var(--bg);border-radius:5px;font-style:italic">💡 '+esc(it.explanation)+'</div>';
+    h+='</div>';
+  });
+  h+='</div></div>';
+  var pB=d.part_b||{};
+  h+='<div class="card"><div class="card-h"><div class="card-t">✍️ '+esc(pB.label||'Part B: Essay / Reflection')+'</div><div style="font-size:12px;color:var(--mu)">'+esc(pB.instructions||'')+'</div></div><div class="card-b">';
+  (pB.items||[]).forEach(function(it,i){
+    var rk={'excellent_10':'✨ Excellent (10)','satisfactory_7':'👍 Satisfactory (7)','developing_4':'📈 Developing (4)','beginning_1':'🌱 Beginning (1)'};
+    h+='<div class="eb"><div style="font-weight:600;font-size:13px;margin-bottom:4px">'+(it.number||i+1)+'. '+esc(it.prompt||'')+'</div><div style="font-size:12px;color:var(--au);font-weight:600">'+(it.points||10)+' puntos</div></div>';
+    if(it.rubric){h+='<div class="rub">'+Object.keys(it.rubric).map(function(k){return '<div class="rub-c"><div class="rub-k">'+(rk[k]||k)+'</div><div style="color:var(--mu);line-height:1.5;font-size:11px">'+esc(it.rubric[k])+'</div></div>';}).join('')+'</div>';}
+  });
+  h+='</div></div><div class="tot">Kabuuang puntos: '+(d.total_points||30)+' pts</div>';
+  h+=xbar('assessment',m); return h;
+}
+
+function showDay(i){
+  document.querySelectorAll('.dtab').forEach(function(t,j){t.classList.toggle('on',j===i);});
+  document.querySelectorAll('[id^="dv"]').forEach(function(v,j){v.style.display=j===i?'block':'none';});
+}
+function doClear(){
+  genData=null;
+  document.getElementById('outPanel').innerHTML='<div class="empty"><div class="eic">✏️</div><h3>Wala pang nagenerate</h3><p>Pumili ng grade, term, week, at output type — pagkatapos ay pindutin ang Generate.</p></div>';
+}
+
+function doExport(type){
+  if(!genData)return;
+  var data=genData.data,meta=genData.meta;
+  var today=new Date().toLocaleDateString('fil-PH',{year:'numeric',month:'long',day:'numeric'});
+  var body='<div style="text-align:center;margin-bottom:18pt;padding-bottom:12pt;border-bottom:2pt solid #0F6E56"><div style="font-size:9pt;color:#666">Republic of the Philippines · Department of Education</div><div style="font-size:9pt;color:#666">Region V – Bicol Region · Schools Division of Camarines Sur</div><br><div style="font-size:14pt;font-weight:bold;color:#0F6E56">NAGA CITY SCIENCE HIGH SCHOOL</div><div style="font-size:9pt;color:#666">Leon SA Aureus St., Gimenez Park Subd., Balatas, Naga City</div><br><div style="font-size:12pt;font-weight:bold">'+tlbl(type).toUpperCase()+'</div><div style="font-size:11pt">Edukasyon sa Pagpapakatao (EsP) — Grade '+meta.grade+'</div></div>';
+  body+='<table width="100%" style="border-collapse:collapse;margin-bottom:14pt;font-size:10pt"><tr><td style="padding:4pt;border:1pt solid #aaa"><b>Guro:</b> Seth G. Trinidad, Teacher III</td><td style="padding:4pt;border:1pt solid #aaa"><b>Petsa:</b> '+today+'</td></tr><tr><td style="padding:4pt;border:1pt solid #aaa"><b>Paksa:</b> '+escw(meta.topic)+'</td><td style="padding:4pt;border:1pt solid #aaa"><b>Seksyon:</b> '+escw(meta.sec||'—')+'</td></tr><tr><td style="padding:4pt;border:1pt solid #aaa"><b>Term:</b> '+meta.term+' · <b>Linggo:</b> '+meta.week+'</td><td style="padding:4pt;border:1pt solid #aaa"><b>Sessions:</b> '+meta.sess+' x 60 min</td></tr></table>';
+  if(type==='dlp'){
+    var d=data;
+    body+='<h2 style="color:#0F6E56;font-size:12pt;margin:12pt 0 4pt">I. Mga Pamantayan at Layunin</h2>';
+    body+='<p><b>Content Standard:</b> '+escw(d.content_standard||'')+'</p><p><b>Performance Standard:</b> '+escw(d.performance_standard||'')+'</p>';
+    body+='<p><b>Learning Competencies:</b></p><ul>'+(d.learning_competencies||[]).map(function(o){return '<li>'+escw(o)+'</li>';}).join('')+'</ul>';
+    body+='<p><b>Specific Objectives:</b></p><ul>'+(d.specific_objectives||[]).map(function(o){return '<li>'+escw(o)+'</li>';}).join('')+'</ul>';
+    body+='<h2 style="color:#0F6E56;font-size:12pt;margin:12pt 0 4pt">II. Nilalaman</h2>';
+    body+='<p><b>Paksa:</b> '+escw(d.topic||'')+' | <b>Pagpapahalaga:</b> '+escw(d.values_focus||'')+'</p>';
+    body+='<p><b>Sanggunian:</b></p><ul>'+(d.references||[]).map(function(r){return '<li>'+escw(r)+'</li>';}).join('')+'</ul>';
+    body+='<p><b>Kagamitan:</b></p><ul>'+(d.materials||[]).map(function(r){return '<li>'+escw(r)+'</li>';}).join('')+'</ul>';
+    body+='<h2 style="color:#0F6E56;font-size:12pt;margin:12pt 0 4pt">III. Mga Gawain / Procedures</h2>';
+    (d.sessions||[]).forEach(function(s){
+      body+='<h3 style="font-size:11pt;margin:10pt 0 4pt">Araw '+s.day+': '+escw(s.focus||'')+'</h3>';
+      [['engage','ENGAGE (Pagsisimula)'],['explore','EXPLORE (Pagsisiyasat)'],['experience','EXPERIENCE (Pagsasanay)'],['empathize','EMPATHIZE (Pagmumuni-muni)']].forEach(function(ph){
+        var p=s[ph[0]]||{};
+        body+='<div style="background:#E1F5EE;padding:6pt 10pt;margin:4pt 0;border-left:3pt solid #0F6E56"><b>'+ph[1]+'</b> — '+escw(p.duration||'')+'<br><b>Gawain:</b> '+escw(p.activity||'')+'<br><b>Gabay sa Guro:</b> '+escw(p.teacher_guide||'')+'</div>';
+      });
+      body+='<p><b>Assessment (Day '+s.day+'):</b> '+escw(s.assessment||'')+' | <b>Assignment:</b> '+escw(s.assignment||'')+'</p>';
+    });
+    body+='<h2 style="color:#0F6E56;font-size:12pt;margin:12pt 0 4pt">IV. Summative Assessment</h2><p>'+escw(d.summative_assessment||'')+'</p>';
+    body+='<h2 style="color:#0F6E56;font-size:12pt;margin:12pt 0 4pt">V. Remarks</h2><p>'+escw(d.remarks||'')+'&nbsp;</p>';
+    body+='<br><table width="100%"><tr><td style="width:33%;text-align:center;border:none;padding:8pt"><p style="margin-bottom:30pt">_________________________</p><p><b>Seth G. Trinidad</b><br>Teacher III</p></td><td style="width:33%;text-align:center;border:none;padding:8pt"><p style="margin-bottom:30pt">_________________________</p><p><b>Department Head / MT</b></p></td><td style="width:33%;text-align:center;border:none;padding:8pt"><p style="margin-bottom:30pt">_________________________</p><p><b>School Principal</b></p></td></tr></table>';
+  } else if(type==='exemplar'){
+    var d=data;
+    body+='<h2 style="color:#0F6E56">Detalyadong Teaching Script</h2>';
+    body+='<p><b>Session Title:</b> '+escw(d.session_title||'')+' | <b>Focus:</b> '+escw(d.session_focus||'')+'</p>';
+    body+='<p><b>Kagamitan:</b> '+escw((d.materials_needed||[]).join(', '))+'</p><p><b>Setup:</b> '+escw(d.classroom_setup||'')+'</p>';
+    [['engage','ENGAGE'],['explore','EXPLORE'],['experience','EXPERIENCE'],['empathize','EMPATHIZE']].forEach(function(ph){
+      var p=d[ph[0]]||{};
+      body+='<h3 style="font-size:11pt;color:#0F6E56;margin-top:12pt">'+ph[1]+' ('+escw(p.duration||'')+')</h3>';
+      body+='<div style="background:#FEF3DC;padding:8pt;border-left:3pt solid #BA7517;font-style:italic;margin:4pt 0"><b>Teacher Script:</b><br>'+escw(p.teacher_script||'').replace(/\n/g,'<br>')+'</div>';
+      body+='<p><b>Gawain ng Mag-aaral:</b> '+escw(p.student_activity||'')+'</p><p><b>Inaasahang Tugon:</b> '+escw(p.expected_responses||'')+'</p><p><i>Tips: '+escw(p.teacher_tips||'')+'</i></p>';
+      if(p.transition)body+='<p><b>Transition:</b> '+escw(p.transition)+'</p>';
+    });
+    body+='<h3 style="font-size:11pt;color:#0F6E56">Pagtatapos</h3><p>'+escw(d.closing||'')+'</p>';
+    body+='<p><b>Differentiated Instruction:</b> '+escw(d.differentiated_instruction||'')+'</p>';
+    body+='<p><b>Common Misconceptions:</b> '+escw(d.common_misconceptions||'')+'</p>';
+  } else {
+    var d=data,pA=d.part_a||{},pB=d.part_b||{};
+    body+='<h2 style="text-align:center;font-size:13pt">'+escw(d.title||'PAGSUSULIT')+'</h2><p>'+escw(d.instructions||'')+'</p>';
+    body+='<h3 style="margin-top:14pt">'+escw(pA.label||'Part A')+'</h3><p><i>'+escw(pA.instructions||'')+'</i></p>';
+    (pA.items||[]).forEach(function(it,i){
+      body+='<p>'+(it.number||i+1)+'. '+escw(it.question||'')+'</p>';
+      (it.choices||[]).forEach(function(c){body+='<p style="margin-left:20pt'+(c.startsWith(it.answer)?';font-weight:bold;color:#0F6E56':'')+'">'+(c.startsWith(it.answer)?'✓ ':'')+escw(c)+'</p>';});
+      if(it.explanation)body+='<p style="margin-left:20pt;color:#666;font-style:italic">Paliwanag: '+escw(it.explanation)+'</p>';
+    });
+    body+='<br><h3>'+escw(pB.label||'Part B')+'</h3><p><i>'+escw(pB.instructions||'')+'</i></p>';
+    (pB.items||[]).forEach(function(it,i){
+      var rk={'excellent_10':'Excellent (10)','satisfactory_7':'Satisfactory (7)','developing_4':'Developing (4)','beginning_1':'Beginning (1)'};
+      body+='<p><b>'+(it.number||i+1)+'. '+escw(it.prompt||'')+'</b> ('+(it.points||10)+' puntos)</p>';
+      if(it.rubric){body+='<table style="font-size:9pt;margin-bottom:10pt;border-collapse:collapse"><tr><th style="background:#E1F5EE;padding:4pt 8pt;border:1pt solid #aaa">Antas</th><th style="background:#E1F5EE;padding:4pt 8pt;border:1pt solid #aaa">Pamantayan</th></tr>'+Object.keys(it.rubric).map(function(k){return '<tr><td style="padding:4pt 8pt;border:1pt solid #aaa">'+(rk[k]||k)+'</td><td style="padding:4pt 8pt;border:1pt solid #aaa">'+escw(it.rubric[k])+'</td></tr>';}).join('')+'</table>';}
+    });
+    body+='<p style="text-align:right"><b>Kabuuang Puntos: '+(d.total_points||30)+'</b></p>';
+  }
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>EsP '+tlbl(type)+'</title><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><style>@page{size:8.5in 11in;margin:1in 1.25in}body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;color:#1a2340}h2,h3{font-weight:bold}ul{margin:4pt 0 4pt 20pt}li{margin-bottom:3pt}</style></head><body>'+body+'<br><div style="border-top:1pt solid #ccc;padding-top:6pt;font-size:8pt;color:#aaa;text-align:center">EsP Lesson Generator · Naga City Science High School · '+today+'</div></body></html>';
+  var blob=new Blob([html],{type:'application/msword; charset=utf-8'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download='EsP_Gr'+meta.grade+'_T'+meta.term+'W'+meta.week+'_'+type+'.doc';
+  a.click(); URL.revokeObjectURL(url);
+  showNotif('✓ Na-download na ang Word document!');
+}
+</script>
+</body>
+</html>
